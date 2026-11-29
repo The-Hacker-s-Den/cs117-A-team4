@@ -1,0 +1,35 @@
+[
+  {
+    "id": "u-demo-student",
+    "name": "Zainab Tariq",
+    "email": "zainab@seecs.edu.pk",
+    "cmsId": "589102",
+    "role": "student",
+    "gpaRange": "< 2.0 (Seeking Support)",
+    "courses": [
+      "CS-117 AoICT",
+      "MATH-101 Calculus",
+      "CS-212 OOP"
+    ],
+    "studyStyle": "Problem-Solving & Discussion",
+    "salt": "318ba030156f30368083fa87f320775b",
+    "passwordHash": "58c53f3831c9a215d1b4d20385482f16de97f2309b898d1ad08345d3270c5a65ecbb5c086a5ddcafe00bdcd99a8ad31aa23d6cfac7cf43b28e5cfa2eaf160e71",
+    "createdAt": "2026-11-29T13:12:46.345Z"
+  },
+  {
+    "id": "u-demo-mod",
+    "name": "Shaheer Ahmad Mirza",
+    "email": "shaheer@seecs.edu.pk",
+    "cmsId": "586378",
+    "role": "moderator",
+    "gpaRange": "> 3.0 (Can Support Peers)",
+    "courses": [
+      "CS-117 AoICT",
+      "CS-212 OOP"
+    ],
+    "studyStyle": "Structured & Goal-Driven",
+    "salt": "cc35a1b8f30d66024c84d5c60b35630d",
+    "passwordHash": "c999c5f54fd2fadae0ca34b9d8e89d235e96cd396afb8d8296533dad5436a274745a50908d1d41a872fb9804bf41f02e05886b3758b79dc3c2ad7f599171a539",
+    "createdAt": "2026-11-29T13:12:46.345Z"
+  }
+]

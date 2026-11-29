@@ -1,6 +1,7 @@
 // Cirqle (StudyCircle) Interactive Prototype Logic
 let state = loadState();
 let activeChannel = 'general-study';
+let authUser = null;
 
 const ALL_TIME_SLOTS = [
   'Mon 16:00-18:00',
@@ -105,8 +106,13 @@ function renderTopbarAndSidebar() {
   document.getElementById('sidebarGpaBadge').textContent = state.activeCircle.gpaDiversity;
   document.getElementById('sidebarDeadline').textContent = `Final Deadline: ${state.activeCircle.finalDeadline}`;
   document.getElementById('sidebarMembers').innerHTML = state.activeCircle.members
-    .map((m) => `<span class="avatar-chip" title="${escapeHtml(m.role)} (${escapeHtml(m.gpaRange)})">${escapeHtml(m.name.split(' ')[0])}</span>`)
+    .map((m) => {
+      const init = m.name[0].toUpperCase();
+      return `<span class="avatar-chip" title="${escapeHtml(m.role)} (${escapeHtml(m.gpaRange)})"><span class="avatar-dot">${escapeHtml(init)}</span>${escapeHtml(m.name.split(' ')[0])}</span>`;
+    })
     .join('');
+
+  renderAuthArea();
 }
 
 function renderWorkspace() {
@@ -115,25 +121,44 @@ function renderWorkspace() {
   const urgentTasks = state.tasks.filter((t) => t.status !== 'completed' && t.urgentAlert);
   const completedCount = state.tasks.filter((t) => t.status === 'completed').length;
 
+  const pct = state.tasks.length ? Math.round((completedCount / state.tasks.length) * 100) : 0;
   let html = `
-    <div class="page-header">
-      <div>
-        <h1 class="page-title">${escapeHtml(state.activeCircle.name)}</h1>
-        <p class="page-subtitle">
-          ${escapeHtml(state.activeCircle.competitionOrProject)} •
-          <span class="tag tag-teal">${escapeHtml(state.activeCircle.gpaDiversity)}</span>
-          <span class="tag tag-blue">${completedCount}/${state.tasks.length} Milestones Done</span>
-        </p>
+    <div class="workspace-hero">
+      <div class="hero-top">
+        <div>
+          <h1 class="page-title">${escapeHtml(state.activeCircle.name)}</h1>
+          <p class="page-subtitle">
+            ${escapeHtml(state.activeCircle.competitionOrProject)} •
+            <span class="badge-pill">${escapeHtml(state.activeCircle.gpaDiversity)}</span>
+          </p>
+        </div>
+        <div class="task-actions">
+          ${
+            role === 'moderator'
+              ? `<button class="btn btn-primary" id="btnPromptSchedule">⚡ Generate Schedule (FR-04)</button>
+                 <button class="btn ${state.liveKickoffMode ? 'btn-teal' : 'btn-ghost'}" id="btnToggleKickoff">
+                   ${state.liveKickoffMode ? '✓ Live Kickoff Editing ON' : '✎ Live Kickoff Mode (FR-05)'}
+                 </button>`
+              : ''
+          }
+        </div>
       </div>
-      <div class="task-actions">
-        ${
-          role === 'moderator'
-            ? `<button class="btn btn-navy" id="btnPromptSchedule">⚡ Generate Schedule (FR-04)</button>
-               <button class="btn ${state.liveKickoffMode ? 'btn-teal' : 'btn-outline'}" id="btnToggleKickoff">
-                 ${state.liveKickoffMode ? '✓ Live Kickoff Editing ON' : '✎ Live Kickoff Mode (FR-05)'}
-               </button>`
-            : ''
-        }
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <div class="hero-stat-label">Milestone Progress</div>
+          <div class="hero-stat-val">${completedCount} / ${state.tasks.length} Done (${pct}%)</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-label">Circle Members</div>
+          <div class="hero-stat-val">${state.activeCircle.members.length} Active (Cross-GPA)</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-label">Mandatory Review (FR-11)</div>
+          <div class="hero-stat-val">${escapeHtml(state.activeCircle.mandatoryReviewMeeting.date)} • ${escapeHtml(state.activeCircle.mandatoryReviewMeeting.time)}</div>
+        </div>
+      </div>
+      <div class="progress-bar-wrap" title="${completedCount} of ${state.tasks.length} milestones completed">
+        <div class="progress-bar-fill" style="width: ${pct}%"></div>
       </div>
     </div>
   `;
@@ -1082,4 +1107,207 @@ document.getElementById('modalOverlay').onclick = (e) => {
   if (e.target.id === 'modalOverlay') closeModal();
 };
 
-render();
+function applyAuthUser(user) {
+  authUser = user;
+  if (user) {
+    state.userProfile.name = user.name;
+    state.userProfile.cmsId = user.cmsId || state.userProfile.cmsId;
+    state.userProfile.gpaRange = user.gpaRange || state.userProfile.gpaRange;
+    state.userProfile.courses = user.courses && user.courses.length ? user.courses : state.userProfile.courses;
+    state.userProfile.studyStyle = user.studyStyle || state.userProfile.studyStyle;
+    if (user.role) state.currentRole = user.role;
+    saveState(state);
+  }
+}
+
+function renderAuthArea() {
+  const el = document.getElementById('authArea');
+  if (!el) return;
+  if (authUser) {
+    const initials = authUser.name
+      .split(' ')
+      .map((w) => w[0])
+      .slice(0, 2)
+      .join('')
+      .toUpperCase();
+    el.innerHTML = `
+      <div class="account-pill">
+        <span class="account-avatar">${escapeHtml(initials)}</span>
+        <span>${escapeHtml(authUser.name.split(' ')[0])}</span>
+        <button id="btnLogout" class="btn-ghost btn-sm" style="padding:2px 8px; font-size:0.72rem;">Log Out</button>
+      </div>
+    `;
+    document.getElementById('btnLogout').onclick = async () => {
+      await fetch('/api/logout', { method: 'POST' });
+      authUser = null;
+      showToast('Logged out.');
+      render();
+    };
+  } else {
+    el.innerHTML = `<button id="btnOpenAuth" class="btn btn-primary btn-sm">Sign In / Create Account</button>`;
+    document.getElementById('btnOpenAuth').onclick = () => openAuthModal('login');
+  }
+}
+
+function openAuthModal(defaultTab = 'login') {
+  let activeTab = defaultTab;
+
+  function renderModalContent(errorMsg = '') {
+    const isLogin = activeTab === 'login';
+    openModal(
+      isLogin ? 'Welcome Back to Cirqle' : 'Create Your Cirqle Account',
+      `
+        <div class="auth-tabs">
+          <button type="button" class="auth-tab ${isLogin ? 'active' : ''}" id="tabLogin">Log In</button>
+          <button type="button" class="auth-tab ${!isLogin ? 'active' : ''}" id="tabSignup">Create Account</button>
+        </div>
+        ${errorMsg ? `<div class="auth-error">${escapeHtml(errorMsg)}</div>` : ''}
+        ${
+          isLogin
+            ? `<form id="authLoginForm" style="display:flex; flex-direction:column; gap:12px;">
+                 <div class="form-group">
+                   <label>University Email</label>
+                   <input type="email" id="loginEmail" placeholder="zainab@seecs.edu.pk" required />
+                 </div>
+                 <div class="form-group">
+                   <label>Password</label>
+                   <input type="password" id="loginPassword" placeholder="Enter your password" required />
+                 </div>
+                 <button type="submit" class="btn btn-primary">Log In</button>
+               </form>
+               <div class="auth-demo-box">
+                 <span>Demo account: <strong>zainab@seecs.edu.pk</strong> / <code>cirqle123</code></span>
+                 <button type="button" class="link-btn" id="btnFillDemo">Auto-fill Demo</button>
+               </div>`
+            : `<form id="authSignupForm" style="display:flex; flex-direction:column; gap:10px;">
+                 <div class="form-row">
+                   <div class="form-group">
+                     <label>Full Name</label>
+                     <input type="text" id="signName" placeholder="e.g., Ali Hassan" required />
+                   </div>
+                   <div class="form-group" style="max-width:140px;">
+                     <label>CMS ID</label>
+                     <input type="text" id="signCms" placeholder="589102" required />
+                   </div>
+                 </div>
+                 <div class="form-group">
+                   <label>University Email</label>
+                   <input type="email" id="signEmail" placeholder="ali@seecs.edu.pk" required />
+                 </div>
+                 <div class="form-group">
+                   <label>Password (min 6 characters)</label>
+                   <input type="password" id="signPassword" minlength="6" placeholder="Create a strong password" required />
+                 </div>
+                 <div class="form-row">
+                   <div class="form-group">
+                     <label>Role</label>
+                     <select id="signRole">
+                       <option value="student">Student</option>
+                       <option value="moderator">Group Moderator</option>
+                       <option value="tutor">Peer Tutor</option>
+                     </select>
+                   </div>
+                   <div class="form-group">
+                     <label>GPA Range</label>
+                     <select id="signGpa">
+                       <option>&lt; 2.0 (Seeking Support)</option>
+                       <option>2.0 - 2.5</option>
+                       <option>2.5 - 3.0</option>
+                       <option>&gt; 3.0 (Can Support Peers)</option>
+                     </select>
+                   </div>
+                 </div>
+                 <div class="form-group">
+                   <label>Courses (comma-separated)</label>
+                   <input type="text" id="signCourses" value="CS-117 AoICT, MATH-101 Calculus" required />
+                 </div>
+                 <button type="submit" class="btn btn-primary">Create Account</button>
+               </form>`
+        }
+      `
+    );
+
+    document.getElementById('tabLogin').onclick = () => {
+      activeTab = 'login';
+      renderModalContent();
+    };
+    document.getElementById('tabSignup').onclick = () => {
+      activeTab = 'signup';
+      renderModalContent();
+    };
+
+    const fillDemo = document.getElementById('btnFillDemo');
+    if (fillDemo) {
+      fillDemo.onclick = () => {
+        document.getElementById('loginEmail').value = 'zainab@seecs.edu.pk';
+        document.getElementById('loginPassword').value = 'cirqle123';
+      };
+    }
+
+    const loginForm = document.getElementById('authLoginForm');
+    if (loginForm) {
+      loginForm.onsubmit = async (e) => {
+        e.preventDefault();
+        const res = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: document.getElementById('loginEmail').value.trim(),
+            password: document.getElementById('loginPassword').value
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) return renderModalContent(data.error || 'Login failed.');
+        applyAuthUser(data.user);
+        closeModal();
+        showToast(`Welcome back, ${data.user.name}!`);
+        render();
+      };
+    }
+
+    const signupForm = document.getElementById('authSignupForm');
+    if (signupForm) {
+      signupForm.onsubmit = async (e) => {
+        e.preventDefault();
+        const res = await fetch('/api/signup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: document.getElementById('signName').value.trim(),
+            cmsId: document.getElementById('signCms').value.trim(),
+            email: document.getElementById('signEmail').value.trim(),
+            password: document.getElementById('signPassword').value,
+            role: document.getElementById('signRole').value,
+            gpaRange: document.getElementById('signGpa').value,
+            courses: document
+              .getElementById('signCourses')
+              .value.split(',')
+              .map((s) => s.trim())
+              .filter(Boolean)
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) return renderModalContent(data.error || 'Sign up failed.');
+        applyAuthUser(data.user);
+        closeModal();
+        showToast(`Account created! Welcome, ${data.user.name}.`);
+        render();
+      };
+    }
+  }
+
+  renderModalContent();
+}
+
+async function initApp() {
+  try {
+    const res = await fetch('/api/me');
+    const data = await res.json();
+    if (data.user) applyAuthUser(data.user);
+  } catch {
+    // offline fallback
+  }
+  render();
+}
+
+initApp();
