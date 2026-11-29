@@ -1,0 +1,11 @@
+{
+  "name": "cirqle-prototype",
+  "version": "1.0.0",
+  "description": "Cirqle (StudyCircle) - Cross-GPA Study Partner Matching, Workspace & Peer Tutoring Prototype (CS-117 Team 4)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "author": "Team 4 (BESE-17A, SEECS)",
+  "license": "MIT"
+}
