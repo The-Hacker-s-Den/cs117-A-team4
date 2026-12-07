@@ -1,6 +1,6 @@
 # Meeting Log
 
-## 25th October 2026:
+## Meeting 1: 25th October 2026:
 All the members attended the meeting.
 
 Decided the problem of the study circle.
@@ -22,4 +22,10 @@ Assigned the roles to all the members.
 | Requirements lead | Hania Nauman and Abeera Ahsan | Problem statement, user stories, comparison with an existing app (Report 1) |
 | Design lead | Rameen Arjmand | Flowcharts and the client-server diagram |
 | Data Lead | Abdullah Anwar | ER diagram, Google Sheet and chart (Report 2) |
-| Prototype lead | Diya Babar | Screens and the clickable prototype (Report 3) |
+| Prototype lead | Diya Babar and Abdullah Anwar| Screens and the clickable prototype (Report 3) |
+
+
+## Meeting 2: 29th  November 2026:
+All the members attended the meeting.
+
+In the meeting, we decided the name "Cirqle" for the project, decided main features and main headings and the points for Report 1 were discussed.
