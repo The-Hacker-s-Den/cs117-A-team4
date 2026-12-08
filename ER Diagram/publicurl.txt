@@ -1,3 +1,6 @@
 This is the public url, anyone can go and seee the ER diagram;
-
+Link to the ER Diagram
 https://viewer.diagrams.net/?tags=%7B%7D&lightbox=1&viewer-ui=classic&highlight=0000ff&edit=_blank&layers=1&nav=1&title=ictproject.drawio&dark=auto#Uhttps%3A%2F%2Fdrive.google.com%2Fuc%3Fid%3D15OsLxG-RdJeiZA7i_0Koz4gzpdu9py6Y%26export%3Ddownload
+
+Link to the Google Sheets
+https://docs.google.com/spreadsheets/d/1uSMqLTG_W5jLZzoXcRwxJCofDveBbeS_W9PYNc6s1eY/edit?usp=sharing
