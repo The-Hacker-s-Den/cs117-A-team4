@@ -1,0 +1,7 @@
+USER,Shaheer,123456
+USER,Abdullah,098
+GROUP,Applied Physics,Shaheer
+GROUP,Applications of ICT,Shaheer;Abdullah
+GROUP,FOCP,Abdullah;Shaheer
+GROUP,Calculus,Abdullah
+GROUP,Islamic Studies,Abdullah
