@@ -25,7 +25,11 @@ Assigned the roles to all the members.
 | Prototype lead | Diya Babar and Abdullah Anwar| Screens and the clickable prototype (Report 3) |
 
 
-## Meeting 2: 29th  November 2026:
+## Meeting 2: 29th November 2026:
 All the members attended the meeting.
 
 In the meeting, we decided the name "Cirqle" for the project, decided main features and main headings and the points for Report 1 were discussed.
+
+## Meeting 3: 19th December 2026:
+All the members attended the meeting. 
+The prototype, the ER diagram, and the client-server diagram were discussed in the meeting. The points for Report 2 were also discussed.
